@@ -17,6 +17,9 @@ const HOP_BY_HOP = new Set([
   'host', 'x-mbx-secret',
 ]);
 
+// Serve static docs (e.g. /proxy-rules.md) before the catch-all proxy handler
+app.use(express.static('public'));
+
 // Capture raw body as Buffer for accurate signing
 app.use(express.raw({ type: '*/*', limit: '10mb' }));
 
