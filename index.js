@@ -4,7 +4,11 @@ const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const BINANCE_BASE = 'https://api.binance.com';
+const BINANCE_BASES = {
+  fapi: 'https://fapi.binance.com',
+  dapi: 'https://dapi.binance.com',
+};
+const BINANCE_DEFAULT = 'https://api.binance.com';
 
 // Hop-by-hop headers to strip before forwarding
 const HOP_BY_HOP = new Set([
@@ -46,7 +50,9 @@ app.all('*', async (req, res) => {
     }
   }
 
-  const targetUrl = `${BINANCE_BASE}${req.path}`;
+  const prefix = req.path.split('/')[1]; // e.g. 'fapi', 'dapi', 'api'
+  const base = BINANCE_BASES[prefix] || BINANCE_DEFAULT;
+  const targetUrl = `${base}${req.path}`;
 
   try {
     const response = await axios.request({
